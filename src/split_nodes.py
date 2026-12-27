@@ -1,4 +1,5 @@
 from textnode import TextNode, TextType
+from extract import extract_markdown_images, extract_markdown_links
 
 def find_delimiters(text: str, delimiter: str) -> list[int]:
     result = []
@@ -37,3 +38,48 @@ def split_nodes_delimiter(old_nodes: list[TextNode], delimiter: str, text_type: 
             result.append(n)
     return result
 
+def split_nodes_image(old_nodes: list[TextNode]) -> list[TextNode]:
+    result = []
+    for n in old_nodes:
+        if n.text_type == TextType.TEXT:
+            remaining_text = n.text
+            img_metadata = extract_markdown_images(n.text)
+            while len(img_metadata) > 0:
+                image_alt = img_metadata[0][0]
+                image_link = img_metadata[0][1]
+                sections = remaining_text.split(f"![{image_alt}]({image_link})", 1)
+                if len(sections[0]) > 0:
+                    result.append(TextNode(sections[0], TextType.TEXT))
+                result.append(TextNode(image_alt, TextType.IMAGE, image_link))
+
+                remaining_text = sections[1]
+                img_metadata = img_metadata[1:]
+
+            if len(remaining_text)>0:
+                result.append(TextNode(remaining_text, TextType.TEXT))
+        else:
+            result.append(n)
+    return result
+
+def split_nodes_link(old_nodes: list[TextNode]) -> list[TextNode]:
+    result = []
+    for n in old_nodes:
+        if n.text_type == TextType.TEXT:
+            remaining_text = n.text
+            link_metadata = extract_markdown_links(n.text)
+            while len(link_metadata) > 0:
+                link_text = link_metadata[0][0]
+                link_dest = link_metadata[0][1]
+                sections = remaining_text.split(f"[{link_text}]({link_dest})", 1)
+
+                if len(sections[0])>0:
+                    result.append(TextNode(sections[0], TextType.TEXT))
+                result.append(TextNode(link_text, TextType.LINK, link_dest))
+                remaining_text = sections[1]
+                link_metadata = link_metadata[1:]
+
+            if len(remaining_text)>0:
+                result.append(TextNode(remaining_text, TextType.TEXT))
+        else:
+            result.append(n)
+    return result
