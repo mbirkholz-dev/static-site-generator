@@ -1,6 +1,6 @@
 import unittest
 from textnode import TextNode, TextType
-from split_nodes_delimiter import split_nodes_delimiter, find_delimiters
+from split_nodes import split_nodes_delimiter, find_delimiters
 
 class TestSplitNodesDelimiter(unittest.TestCase):
     def test_find_delimiters_invalid(self):
