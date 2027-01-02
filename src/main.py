@@ -1,9 +1,20 @@
 
+import os
+import shutil
+
 from textnode import *
 
+def clean_up():
+    if os.path.exists("public"):
+        shutil.rmtree("public")
+    return
+
+def copy_static():
+    shutil.copytree("static", "public", symlinks=True)
+
 def main():
-    mynode = TextNode("This is some text", TextType.LINK, "https://www.boot.dev")
-    print(mynode)
+    clean_up()
+    copy_static()
     return
 
 main()
